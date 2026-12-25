@@ -8,6 +8,7 @@ import unittest
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PHONE_FREE = ["resume/resume.html"]
 PAGES = {"": "index.html", "defense": "defense/index.html", "space": "space/index.html"}
 
 
@@ -63,7 +64,7 @@ class SiteTest(unittest.TestCase):
 
     # PERS-7 contact answer: no phone number on the public pages.
     def test_no_phone_number(self):
-        for rel in PAGES.values():
+        for rel in list(PAGES.values()) + PHONE_FREE:
             self.assertNotRegex(read(rel), r"\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}", rel)
 
     # PERS-7 checks before publishing: every local link and picture resolves.

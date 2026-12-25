@@ -1,7 +1,7 @@
 """Builds the portfolio from content.json.
 
 Usage: python build.py          writes index.html, defense/index.html, space/index.html
-       python build.py --pdf    also prints ryan_cao_portfolio.pdf with headless Chrome or Edge
+       python build.py --pdf    also prints ryan_cao_portfolio.pdf and resume.pdf with headless Chrome or Edge
 
 An entry whose value is null (a number or fact Ryan has not supplied) is left out
 of the HTML itself, not hidden by a style. A picture appears only when its file
@@ -120,19 +120,26 @@ def write(rel, text):
         f.write(text)
 
 
+def print_pdf(src, pdf):
+    browser = next((b for b in (
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe") if os.path.exists(b)), shutil.which("chrome"))
+    subprocess.run([browser, "--headless", "--disable-gpu", "--no-pdf-header-footer",
+                    "--print-to-pdf=" + os.path.join(ROOT, pdf),
+                    "file:///" + os.path.join(ROOT, src).replace("\\", "/")], check=True)
+
+
 def main():
     c = load()
+    pdf = "--pdf" in sys.argv
+    # The resume is printed first because the pages link to resume.pdf only once it exists.
+    if pdf:
+        print_pdf("resume/resume.html", "resume.pdf")
     write("index.html", page(c, "robotics", "", "/"))
     write("defense/index.html", page(c, "defense", "../", "/defense/"))
     write("space/index.html", page(c, "space", "../", "/space/"))
-    if "--pdf" in sys.argv:
-        browser = next((b for b in (
-            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe") if os.path.exists(b)), shutil.which("chrome"))
-        out = os.path.join(ROOT, "ryan_cao_portfolio.pdf")
-        subprocess.run([browser, "--headless", "--disable-gpu", "--no-pdf-header-footer",
-                        "--print-to-pdf=" + out,
-                        "file:///" + os.path.join(ROOT, "index.html").replace("\\", "/")], check=True)
+    if pdf:
+        print_pdf("index.html", "ryan_cao_portfolio.pdf")
 
 
 if __name__ == "__main__":

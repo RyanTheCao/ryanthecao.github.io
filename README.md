@@ -4,7 +4,7 @@ Case-study portfolio for Ryan Cao: plain HTML and CSS, built from one content fi
 
 - `content.json` holds every word on the site, the lead order for each link, and the contact settings.
 - `python build.py` writes `index.html` (leads with robotics), `defense/index.html` and `space/index.html`.
-- `python build.py --pdf` also prints `ryan_cao_portfolio.pdf` (landscape US Letter, one project per page) from `print.css` using headless Chrome or Edge.
+- `python build.py --pdf` also prints `resume.pdf` (from `resume/resume.html`, no phone number) and `ryan_cao_portfolio.pdf` (landscape US Letter, one project per page, from `print.css`) using headless Chrome or Edge.
 - `python -m unittest discover tests` checks the built pages.
 
 ## Rules the build keeps
@@ -14,4 +14,4 @@ Case-study portfolio for Ryan Cao: plain HTML and CSS, built from one content fi
 - No Hason 1,000% figure, no "client sites", no GD&T, ANSYS or MATLAB claims, no Exodus Recovery.
 
 ## Before it goes live
-Set `contact.email` and `contact.linkedin`, add `resume.pdf` (no phone number) and one picture for each lead project, then rebuild. Nothing is published until the owner approves it.
+Add one picture for each lead project, then rebuild. Nothing is published until the owner approves it.
