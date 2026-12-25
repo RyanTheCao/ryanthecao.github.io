@@ -1,0 +1,110 @@
+{
+  "name": "Ryan Cao",
+  "site": {
+    "title": "Ryan Cao · Mechanical engineering portfolio",
+    "description": "Ryan Cao, mechanical engineering at the University of Michigan. Off-grid power, a quadruped arm and gripper, a bulk storage system and a competition robot.",
+    "origin": "https://ryanthecao.github.io"
+  },
+  "headline": "I design, build and test electromechanical systems: power, mechanisms and robot cells.",
+  "tagline": "Mechanical engineering, University of Michigan · BSE expected May 2028 · Seeking a Summer 2027 internship",
+  "contact": {
+    "email": null,
+    "linkedin": null,
+    "resume": "resume.pdf"
+  },
+  "orders": {
+    "robotics": ["arm", "hason", "campervan"],
+    "defense": ["hason", "campervan", "arm"],
+    "space": ["arm", "campervan", "hason"]
+  },
+  "projects": {
+    "campervan": {
+      "anchor": "campervan",
+      "kicker": "Own build · 2022 to now",
+      "title": "Off-grid power for a campervan I converted",
+      "summary": "I sized its solar, battery and inverter system from my own load calculations. The van has earned $30,000+ in revenue.",
+      "did": [
+        "Converted a bare-metal van",
+        "Sized solar, battery and inverter from my load budget",
+        "Made 3D-printed prismatic joints"
+      ],
+      "numbers": [
+        {"label": "Revenue", "value": "$30,000+"},
+        {"label": "Battery", "value": null, "unit": "Wh"},
+        {"label": "Solar", "value": null, "unit": "W"},
+        {"label": "Daily load", "value": null, "unit": "Wh"}
+      ],
+      "skills": ["Load calculations", "3D printing", "Fabrication"],
+      "process": {"v1": null, "failed": null, "fix": null},
+      "visuals": [
+        {"file": "campervan-power-system.webp", "alt": "The campervan's installed solar, battery and inverter system"},
+        {"file": "campervan-wiring-schematic.webp", "alt": "Wiring schematic of the campervan power system"},
+        {"file": "campervan-prismatic-joint.webp", "alt": "CAD of the 3D-printed prismatic joint"}
+      ]
+    },
+    "arm": {
+      "anchor": "quadruped-arm",
+      "kicker": "Pre-college summer internship · USC Viterbi · Jun to Aug 2023",
+      "title": "Arm and gripper for a quadruped robot",
+      "summary": "140+ hours with PhD researchers on a robotic arm extension and an Arduino gripper with a 3D-printed 3:1 planetary gearbox.",
+      "did": [
+        "Used topology optimization and FEA on the arm",
+        "Built the gripper and its 3:1 planetary gearbox",
+        "SolidWorks, machining, soldering"
+      ],
+      "numbers": [
+        {"label": "Time", "value": "140+ hours"},
+        {"label": "Gear ratio", "value": "3:1"},
+        {"label": "Arm mass saved", "value": null},
+        {"label": "Peak stress vs yield", "value": null, "unit": "MPa"}
+      ],
+      "skills": ["SolidWorks", "FEA", "Topology optimization", "Arduino"],
+      "process": {"v1": null, "failed": null, "fix": null},
+      "visuals": [
+        {"file": "arm-cad.webp", "alt": "CAD of the quadruped robot's arm extension"},
+        {"file": "arm-fea.webp", "alt": "FEA plot of the arm under its load case"},
+        {"file": "arm-gearbox-cad.webp", "alt": "CAD of the 3:1 planetary gearbox"}
+      ]
+    },
+    "hason": {
+      "anchor": "hason",
+      "kicker": "Mechanical engineering intern · Hason Technology & Trading · Ho Chi Minh City · May to Aug 2025",
+      "title": "Bulk storage system now running at a YKK factory",
+      "summary": "I pitched the system. I also installed and maintained Yamaha and Kawasaki robots and Modula vertical lift modules.",
+      "did": [
+        "Pitched a bulk storage system now in use at YKK",
+        "Installed and maintained Yamaha and Kawasaki robots",
+        "Installed and maintained Modula lift modules",
+        "Joined partnership meetings with Modula"
+      ],
+      "numbers": [
+        {"label": "Result", "value": null, "unit": "hours saved per year, confirmed by Hason"}
+      ],
+      "skills": [],
+      "process": {"v1": null, "failed": null, "fix": null},
+      "visuals": [
+        {"file": "hason-layout-before-after.webp", "alt": "My drawing of the storage layout before and after"},
+        {"file": "hason-concept-sketch.webp", "alt": "Concept sketch of the bulk storage system"}
+      ]
+    },
+    "me250": {
+      "anchor": "me250",
+      "kicker": "MECHENG 250 · Jan to Apr 2026",
+      "title": "Competition robot: team placed 2nd of 8",
+      "summary": "I led the mechanical design and CAD and was the squad's top scorer.",
+      "did": [],
+      "numbers": [],
+      "skills": [],
+      "process": {"v1": null, "failed": null, "fix": null},
+      "visuals": [
+        {"file": "me250-robot.webp", "alt": "The ME 250 competition robot"},
+        {"file": "me250-mechanism-cad.webp", "alt": "CAD of the robot's mechanism"}
+      ]
+    }
+  },
+  "closing": [
+    {"label": "Skills", "text": "SolidWorks · AutoCAD · FEA · Topology optimization · 3D printing · Machining · Soldering · Arduino · C++ · Python · Excel and VBA"},
+    {"label": "Coursework", "text": "Solid Mechanics · Thermodynamics · Design and Manufacturing · Dynamics and Vibrations · Mechanical Behavior of Materials · Electronic Circuits · Advanced Energy Solutions"},
+    {"label": "Honors", "text": "Dean's List, Winter 2026 and Fall 2026"}
+  ]
+}

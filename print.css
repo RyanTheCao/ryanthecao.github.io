@@ -1,0 +1,12 @@
+/* Source of ryan_cao_portfolio.pdf: landscape US Letter, cover first, one project per page. */
+@page{size:letter landscape;margin:.5in}
+body{font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:none;padding:0}
+.cover{break-after:page;padding-top:1.6in}
+.cover h1{font-size:44pt}
+.headline{font-size:16pt}
+.project{break-after:page;border:0;padding:0}
+.project:last-of-type{break-after:auto}
+.vis img{max-height:3.4in;width:auto;max-width:100%;object-fit:contain}
+.contact a{color:var(--ink)}
+.contact a.primary{color:#fff}

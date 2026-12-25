@@ -1,0 +1,84 @@
+"""Checks the built site against the approved PERS-7 plan.
+
+Run: python -m unittest discover tests   (after python build.py)
+"""
+import os
+import re
+import unittest
+from html.parser import HTMLParser
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGES = {"": "index.html", "defense": "defense/index.html", "space": "space/index.html"}
+
+
+def read(rel):
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+        return f.read()
+
+
+class Collect(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids, self.refs = [], []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if "id" in a and tag == "section":
+            self.ids.append(a["id"])
+        for k in ("href", "src"):
+            if k in a:
+                self.refs.append(a[k])
+
+
+def parse(rel):
+    p = Collect()
+    p.feed(read(rel))
+    return p
+
+
+class SiteTest(unittest.TestCase):
+    # PERS-7 answer: plain link leads arm, Hason, campervan; /defense uses the kit's
+    # Hason, campervan, arm; /space uses arm, campervan, Hason; ME 250 follows the leads.
+    def test_lead_orders(self):
+        expected = {
+            "": ["quadruped-arm", "hason", "campervan", "me250"],
+            "defense": ["hason", "campervan", "quadruped-arm", "me250"],
+            "space": ["quadruped-arm", "campervan", "hason", "me250"],
+        }
+        for key, rel in PAGES.items():
+            self.assertEqual(parse(rel).ids, expected[key], rel)
+
+    # PERS-7 assumptions: no bracketed unknowns, no Hason 1,000% figure, no "client sites",
+    # no GD&T / ANSYS / MATLAB claims, Exodus stays off.
+    def test_banned_text_absent(self):
+        for rel in PAGES.values():
+            text = read(rel)
+            self.assertNotRegex(text, r"[\[\]]", rel)
+            for banned in ("1,000", "1000%", "client sites", "GD&amp;T", "GD&T", "ANSYS", "MATLAB", "Exodus"):
+                self.assertNotIn(banned, text, rel)
+
+    # PERS-7 assumption: USC is a pre-college summer internship in 2023.
+    def test_usc_labelled_pre_college(self):
+        self.assertIn("Pre-college summer internship · USC Viterbi · Jun to Aug 2023", read("index.html"))
+
+    # PERS-7 contact answer: no phone number on the public pages.
+    def test_no_phone_number(self):
+        for rel in PAGES.values():
+            self.assertNotRegex(read(rel), r"\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}", rel)
+
+    # PERS-7 checks before publishing: every local link and picture resolves.
+    def test_local_references_resolve(self):
+        for rel in PAGES.values():
+            base = os.path.dirname(os.path.join(ROOT, rel))
+            for ref in parse(rel).refs:
+                if re.match(r"(https?:|mailto:|#)", ref):
+                    continue
+                self.assertTrue(os.path.exists(os.path.normpath(os.path.join(base, ref))), (rel, ref))
+
+    # PERS-7 builder spec: anchors #campervan, #quadruped-arm, #hason, #me250.
+    def test_anchor_names(self):
+        self.assertEqual(sorted(parse("index.html").ids), sorted(["campervan", "quadruped-arm", "hason", "me250"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
