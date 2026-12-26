@@ -61,7 +61,7 @@
       "skills": ["SolidWorks", "FEA", "Topology optimization", "Arduino"],
       "process": {"v1": null, "failed": null, "fix": null},
       "visuals": [
-        {"file": "arm-cad.webp", "alt": "CAD of the quadruped robot's arm extension"},
+        {"file": "arm-cad.webp", "alt": "CAD of the arm extension on the quadruped robot"},
         {"file": "arm-fea.webp", "alt": "FEA plot of the arm under its load case"},
         {"file": "arm-gearbox-cad.webp", "alt": "CAD of the 3:1 planetary gearbox"}
       ]
@@ -97,8 +97,9 @@
       "skills": [],
       "process": {"v1": null, "failed": null, "fix": null},
       "visuals": [
-        {"file": "me250-robot.webp", "alt": "The ME 250 competition robot"},
-        {"file": "me250-mechanism-cad.webp", "alt": "CAD of the robot's mechanism"}
+        {"file": "me250-robot.webp", "alt": "CAD of the ME 250 competition robot: a tall frame on a wheeled base"},
+        {"file": "me250-mechanism-cad.webp", "alt": "CAD of the robot's motor-driven gripper mechanism"},
+        {"file": "me250-top-view-cad.webp", "alt": "Top-view CAD of the robot chassis with its wheels and gripper arms"}
       ]
     }
   },

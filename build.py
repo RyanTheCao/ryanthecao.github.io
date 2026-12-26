@@ -55,7 +55,7 @@ def project(p, prefix):
         side += ("<h3>Process</h3><ol><li><b>Version 1.</b> %s</li><li><b>What failed.</b> %s</li>"
                  "<li><b>The fix.</b> %s</li></ol>") % (esc(process["v1"]), esc(process["failed"]), esc(process["fix"]))
     if side or pics:
-        s.append('<div class="grid%s">' % ("" if pics else " no-pics"))
+        s.append('<div class="grid%s">' % ("" if pics and side else " no-pics" if not pics else " no-side"))
         if side:
             s.append('<div class="side">%s</div>' % side)
         if pics:
