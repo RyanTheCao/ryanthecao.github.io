@@ -4,6 +4,7 @@ Run: python -m unittest discover tests   (after python build.py)
 """
 import os
 import re
+import struct
 import unittest
 from html.parser import HTMLParser
 
@@ -20,7 +21,7 @@ def read(rel):
 class Collect(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.ids, self.refs = [], []
+        self.ids, self.refs, self.meta = [], [], {}
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -29,6 +30,8 @@ class Collect(HTMLParser):
         for k in ("href", "src"):
             if k in a:
                 self.refs.append(a[k])
+        if tag == "meta" and "content" in a:
+            self.meta[a.get("property") or a.get("name")] = a["content"]
 
 
 def parse(rel):
@@ -98,6 +101,20 @@ class SiteTest(unittest.TestCase):
     # PERS-7 builder spec: anchors #campervan, #quadruped-arm, #hason, #me250.
     def test_anchor_names(self):
         self.assertEqual(sorted(parse("index.html").ids), sorted(["campervan", "quadruped-arm", "hason", "me250"]))
+
+    # Ryan's ask: a thumbnail for the portfolio link in his LinkedIn Featured section. LinkedIn reads
+    # og:image from the live page, X reads twitter:image; both must name the same absolute URL of a
+    # 1200 x 627 PNG (LinkedIn's minimum share image size) that the site publishes.
+    def test_link_preview_thumbnail(self):
+        for rel in PAGES.values():
+            meta = parse(rel).meta
+            self.assertEqual(meta.get("og:image"), "https://ryanthecao.github.io/thumbnail.png", rel)
+            self.assertEqual(meta.get("twitter:image"), "https://ryanthecao.github.io/thumbnail.png", rel)
+            self.assertEqual(meta.get("twitter:card"), "summary_large_image", rel)
+        with open(os.path.join(ROOT, "thumbnail.png"), "rb") as f:
+            head = f.read(24)
+        self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(struct.unpack(">II", head[16:24]), (1200, 627))
 
 
 if __name__ == "__main__":

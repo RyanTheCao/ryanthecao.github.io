@@ -5,6 +5,19 @@
     "description": "Ryan Cao, mechanical engineering at the University of Michigan. Off-grid power, a quadruped arm and gripper, a bulk storage system and a competition robot.",
     "origin": "https://ryanthecao.github.io"
   },
+  "thumbnail": {
+    "file": "thumbnail.png",
+    "alt": "Ryan Cao, mechanical engineering at the University of Michigan, seeking a Summer 2027 internship. Photos of his robot arm on a quadruped robot, a 200-ton stamping press he installed, his converted campervan and his ME 250 competition robot CAD, beside his research hours, gripper ratio, rental revenue and ME 250 placing",
+    "line": "Mechanical engineering · University of Michigan",
+    "focus": "I design, build and test electromechanical systems.",
+    "note": "Seeking a Summer 2027 internship",
+    "tiles": [
+      {"img": "usc-robot", "label": "Quadruped robot arm", "focus": [42, 52], "zoom": 1.7},
+      {"img": "hason-press", "label": "Factory automation", "focus": [45, 45], "zoom": 1},
+      {"img": "van-4", "label": "Off-grid campervan", "focus": [50, 50], "zoom": 1},
+      {"img": "me-robot", "label": "ME 250 competition robot", "focus": [50, 50], "zoom": 1, "fit": "contain"}
+    ]
+  },
   "headline": "I design, build and test electromechanical systems, from CAD and FEA to wiring and Arduino code.",
   "tagline": "Mechanical engineering with a mathematics minor, University of Michigan · BSE expected May 2028 · Seeking a Summer 2027 internship",
   "contact": {

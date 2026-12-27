@@ -5,6 +5,7 @@ Systems-layout portfolio for Ryan Cao: one system card per project (diagram, pho
 - `content.json` holds every word on the site, the photo list, the lead order for each link, the contact settings and the code files (`code`, empty until Ryan sends one; the Code section only appears when it is not).
 - `python build.py` writes `index.html` (leads with robotics), `defense/index.html` and `space/index.html`.
 - `python build.py --pdf` also prints `resume.pdf` (from `resume/resume.html`, no phone number) and `ryan_cao_portfolio.pdf` (landscape US Letter, one project per page, from `print.css`) using headless Chrome or Edge.
+- `python build.py --thumbnail` also renders `thumbnail.png` with headless Chrome or Edge: the 1200 x 627 link preview picture that LinkedIn (including the Featured section), X and chat apps show for the site's link. Its words, photos and crops are under `thumbnail` in `content.json`; each tile's `focus` is a point in the photo in percent and `zoom` scales about it (the quadruped photo is zoomed so a person in the background stays out of frame), and `"fit": "contain"` shows a whole CAD picture. The pages name it in `og:image` and `twitter:image` once the file exists. LinkedIn caches a link's preview, so after changing the picture, run the link through LinkedIn's Post Inspector to fetch it again.
 - `python -m unittest discover tests` checks the built pages.
 
 ## Rules the build keeps
