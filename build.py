@@ -1,7 +1,8 @@
 """Builds the portfolio from content.json.
 
-Usage: python build.py          writes index.html, defense/index.html, space/index.html
-       python build.py --pdf    also prints ryan_cao_portfolio.pdf and resume.pdf with headless Chrome or Edge
+Usage: python build.py              writes index.html, defense/index.html, space/index.html
+       python build.py --pdf        also prints ryan_cao_portfolio.pdf and resume.pdf with headless Chrome or Edge
+       python build.py --thumbnail  also renders thumbnail.png, the 1200 x 627 link preview picture, with headless Chrome or Edge
 
 A fact with no value in content.json (a number, a context line, a code file) is left out
 of the HTML itself, not hidden by a style. A picture appears only when its file
@@ -15,6 +16,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 esc = html.escape
@@ -153,7 +155,11 @@ TEMPLATE = """<!doctype html>
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}">
-<link rel="stylesheet" href="{p}style.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{canon}">
+{preview}<link rel="stylesheet" href="{p}style.css">
 <link rel="stylesheet" href="{p}print.css" media="print">
 <script src="{p}site.js" defer></script>
 </head>
@@ -181,6 +187,23 @@ TEMPLATE = """<!doctype html>
 """
 
 
+def preview_tags(c):
+    """Link preview picture tags. LinkedIn, X and chat apps fetch og:image from the live site,
+    so the URL is absolute; it is left out until thumbnail.png has been rendered."""
+    t = c["thumbnail"]
+    if not os.path.exists(os.path.join(ROOT, t["file"])):
+        return ""
+    url, alt = esc(c["site"]["origin"] + "/" + t["file"]), esc(t["alt"])
+    return "".join(s + "\n" for s in (
+        '<meta property="og:image" content="%s">' % url,
+        '<meta property="og:image:width" content="%d">' % THUMB_SIZE[0],
+        '<meta property="og:image:height" content="%d">' % THUMB_SIZE[1],
+        '<meta property="og:image:alt" content="%s">' % alt,
+        '<meta name="twitter:card" content="summary_large_image">',
+        '<meta name="twitter:image" content="%s">' % url,
+        '<meta name="twitter:image:alt" content="%s">' % alt))
+
+
 def page(c, lead, prefix, url_path):
     links = contact_links(c)
     href = lambda h: esc(h if h.startswith(("mailto:", "http")) else prefix + h)
@@ -197,9 +220,98 @@ def page(c, lead, prefix, url_path):
     closing = "".join("<h3>%s</h3><p>%s</p>" % (esc(x["label"]), esc(x["text"])) for x in c["closing"])
     return TEMPLATE.format(
         title=esc(c["site"]["title"]), desc=esc(c["site"]["description"]),
-        canon=esc(c["site"]["origin"] + url_path), p=prefix, name=esc(c["name"]),
+        canon=esc(c["site"]["origin"] + url_path), preview=preview_tags(c), p=prefix, name=esc(c["name"]),
         tag=esc(c["tagline"]), head=esc(c["headline"]), cl=cl, nav=nav, stats=stats, tools=tools,
         body=body, code=code_section(c), closing=closing)
+
+
+# LinkedIn's minimum share image size (1.91:1, under 5 MB); X and chat apps crop it about the centre.
+THUMB_SIZE = (1200, 627)
+
+THUMB_TEMPLATE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+:root{{--acc:#5b8cff;--hd:Bahnschrift,"Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace;--sans:"Segoe UI",system-ui,sans-serif;--ink:#e1e7f2;--muted:#93a0bb;--faint:#8d9ab5;--line:#22304f}}
+*{{box-sizing:border-box;margin:0;padding:0}}
+html,body{{width:{w}px;height:{h}px;overflow:hidden}}
+body{{display:flex;flex-direction:column;font:16px/1.4 var(--sans);color:var(--ink);background-color:#0a1020;background-image:linear-gradient(rgba(91,140,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(91,140,255,.07) 1px,transparent 1px);background-size:24px 24px}}
+header{{display:flex;align-items:center;height:58px;padding:0 44px;background:#0a1020;border-bottom:1px solid #1e2a46}}
+.lg{{display:flex;align-items:center;gap:10px;color:#fff;font:600 17px var(--mono);letter-spacing:.02em}}
+.lg i{{width:13px;height:13px;background:var(--acc)}}
+.note{{margin-left:auto;color:#fff;background:#2f5fd0;border-radius:5px;padding:3px 14px;font:15px var(--mono)}}
+main{{flex:1;display:grid;grid-template-columns:510px 1fr;gap:34px;padding:32px 44px 40px}}
+.id{{display:flex;flex-direction:column}}
+h1{{font:600 104px/1 var(--hd);color:#fff;letter-spacing:.01em}}
+.line{{color:var(--muted);font-size:23px;margin-top:14px}}
+.focus{{font-size:31px;line-height:1.3;margin-top:16px}}
+.ro{{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}}
+.ro div{{border:1px solid var(--line);background:rgba(15,24,48,.92);border-radius:8px;padding:9px 14px}}
+.ro b{{display:block;font:600 34px/1.1 var(--hd);color:#fff}}
+.ro span{{font:13px var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.06em}}
+.tiles{{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px}}
+.tile{{display:flex;flex-direction:column;border:1px solid var(--line);background:rgba(13,21,42,.95);border-radius:8px;overflow:hidden}}
+.tile p{{display:flex;gap:8px;align-items:center;padding:7px 10px;font:13px var(--mono);color:#c3cde0;border-bottom:1px solid #1b2643;white-space:nowrap}}
+.tile p b{{color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:0 6px;font-weight:600}}
+.ph{{flex:1;position:relative;overflow:hidden;background:#070b16}}
+.ph img{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}}
+.ph.cad{{background:#dde2eb}}
+.ph.cad img{{inset:0 auto;left:50%;width:auto;translate:-50% 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}}
+</style>
+</head>
+<body>
+<header><span class="lg"><i></i>{site}</span><span class="note">{note}</span></header>
+<main>
+<div class="id">
+<h1>{name}</h1>
+<p class="line">{line}</p>
+<p class="focus">{focus}</p>
+<div class="ro">{stats}</div>
+</div>
+<div class="tiles">{tiles}</div>
+</main>
+</body>
+</html>
+"""
+
+
+def thumbnail_html(c):
+    t = c["thumbnail"]
+    tiles = []
+    for tile in t["tiles"]:
+        ph = c["photos"].get(tile["img"])
+        if not ph or not os.path.exists(os.path.join(ROOT, "photos", ph["file"])):
+            continue
+        # focus is a point in the photo, in percent of its width and height; object-position puts it at the
+        # same point of the tile and the zoom scales about it, so a crop can leave out a person or a wall.
+        x, y = tile["focus"]
+        tiles.append('<div class="tile"><p><b>SYS-%02d</b>%s</p><div class="ph%s"><img src="%s" alt="" style="object-position:%s%% %s%%;transform:scale(%s);transform-origin:%s%% %s%%"></div></div>' % (
+            len(tiles) + 1, esc(tile["label"]), " cad" if tile.get("fit") == "contain" else "", esc("file:///" + os.path.join(ROOT, "photos", ph["file"]).replace("\\", "/")),
+            x, y, tile["zoom"], x, y))
+    stats = "".join("<div><b>%s</b><span>%s</span></div>" % (esc(s["value"]), esc(s["label"])) for s in c["stats"])
+    return THUMB_TEMPLATE.format(
+        w=THUMB_SIZE[0], h=THUMB_SIZE[1], site=esc(c["site"]["origin"].split("://", 1)[-1]), note=esc(t["note"]),
+        name=esc(c["name"]), line=esc(t["line"]), focus=esc(t["focus"]), stats=stats, tiles="".join(tiles))
+
+
+def browser():
+    return next((b for b in (
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe") if os.path.exists(b)), shutil.which("chrome"))
+
+
+def render_thumbnail(c):
+    with tempfile.TemporaryDirectory() as tmp:
+        src = os.path.join(tmp, "thumbnail.html")
+        with open(src, "w", encoding="utf-8") as f:
+            f.write(thumbnail_html(c))
+        # A scale factor of 1 keeps the PNG at exactly THUMB_SIZE on a high-DPI screen.
+        subprocess.run([browser(), "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                        "--user-data-dir=" + os.path.join(tmp, "profile"),
+                        "--window-size=%d,%d" % THUMB_SIZE,
+                        "--screenshot=" + os.path.join(ROOT, c["thumbnail"]["file"]),
+                        "file:///" + src.replace("\\", "/")], check=True)
 
 
 def write(rel, text):
@@ -210,10 +322,7 @@ def write(rel, text):
 
 
 def print_pdf(src, pdf):
-    browser = next((b for b in (
-        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe") if os.path.exists(b)), shutil.which("chrome"))
-    subprocess.run([browser, "--headless", "--disable-gpu", "--no-pdf-header-footer",
+    subprocess.run([browser(), "--headless", "--disable-gpu", "--no-pdf-header-footer",
                     "--print-to-pdf=" + os.path.join(ROOT, pdf),
                     "file:///" + os.path.join(ROOT, src).replace("\\", "/")], check=True)
 
@@ -224,6 +333,9 @@ def main():
     # The resume is printed first because the pages link to resume.pdf only once it exists.
     if pdf:
         print_pdf("resume/resume.html", "resume.pdf")
+    # Rendered before the pages, which carry og:image only once thumbnail.png exists.
+    if "--thumbnail" in sys.argv:
+        render_thumbnail(c)
     write("index.html", page(c, "robotics", "", "/"))
     write("defense/index.html", page(c, "defense", "../", "/defense/"))
     write("space/index.html", page(c, "space", "../", "/space/"))
