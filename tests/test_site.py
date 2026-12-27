@@ -6,6 +6,7 @@ import os
 import re
 import struct
 import unittest
+import zlib
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,6 +39,59 @@ def parse(rel):
     p = Collect()
     p.feed(read(rel))
     return p
+
+
+def photo_bytes(name):
+    with open(os.path.join(ROOT, "photos", name), "rb") as f:
+        return f.read()
+
+
+def ifd_entries(tiff):
+    """(tag, value field) of every entry in a TIFF block's IFD0 and the IFDs chained after it."""
+    bo = ">" if tiff[:2] == b"MM" else "<"
+    out, off, seen = [], struct.unpack_from(bo + "I", tiff, 4)[0], set()
+    while off and off not in seen:
+        seen.add(off)
+        n = struct.unpack_from(bo + "H", tiff, off)[0]
+        for i in range(n):
+            tag, typ = struct.unpack_from(bo + "HH", tiff, off + 2 + 12 * i)
+            out.append((tag, struct.unpack_from(bo + ("H" if typ == 3 else "I"), tiff, off + 10 + 12 * i)[0]))
+        off = struct.unpack_from(bo + "I", tiff, off + 2 + 12 * n)[0]
+    return out
+
+
+# EXIF follows "Exif\0\0" in a JPEG APP1 segment (one per JPEG in the file) and sits in a PNG eXIf or WebP EXIF chunk.
+EXIF_AT = re.compile(rb"(?:Exif\0\0|eXIf|EXIF[\s\S]{4}(?:Exif\0\0)?)(MM\0\*|II\*\0)")
+XMP_PLACE = re.compile(rb"(?:exif|exifEX):GPS\w+|photoshop:(?:City|State|Country)\b|Iptc4xmpCore:(?:Location|CountryCode)\b"
+                       rb"|Iptc4xmpExt:Location(?:Created|Shown)\b")
+
+
+def location_metadata(data):
+    """Everything in a photo file that says where it was taken: an EXIF GPS IFD (tag 34853), an XMP GPS or
+    place property, or an IPTC place (record 2: 90 city, 92 sublocation, 95 state, 100 and 101 country)."""
+    found = ["EXIF GPS IFD" for m in EXIF_AT.finditer(data) if any(t == 0x8825 for t, _ in ifd_entries(data[m.start(1):]))]
+    texts = [data]
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        i = 8
+        while i < len(data):
+            size, typ = struct.unpack_from(">I4s", data, i)
+            body, i = data[i + 8:i + 8 + size], i + 12 + size
+            rest = body.partition(b"\0")[2]
+            if typ == b"zTXt":
+                texts.append(zlib.decompress(rest[1:]))
+            elif typ == b"iTXt" and rest[0]:
+                texts.append(zlib.decompress(rest[2:].split(b"\0", 2)[2]))
+    found += [m.group().decode() for t in texts for m in XMP_PLACE.finditer(t)]
+    for m in re.finditer(rb"8BIM\x04\x04", data):
+        name = 1 + data[m.end()]  # Pascal string name, padded to an even length
+        p = m.end() + name + name % 2
+        size = struct.unpack_from(">I", data, p)[0]
+        iptc, j = data[p + 4:p + 4 + size], 0
+        while j + 5 <= len(iptc) and iptc[j] == 0x1C:
+            if iptc[j + 1] == 2 and iptc[j + 2] in (90, 92, 95, 100, 101):
+                found.append("IPTC 2:%d" % iptc[j + 2])
+            j += 5 + struct.unpack_from(">H", iptc, j + 3)[0]
+    return found
 
 
 class SiteTest(unittest.TestCase):
@@ -115,6 +169,22 @@ class SiteTest(unittest.TestCase):
             head = f.read(24)
         self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n")
         self.assertEqual(struct.unpack(">II", head[16:24]), (1200, 627))
+
+    # Bug fix: van-1, van-2 and van-3 were published with the iPhone's GPS position in their EXIF, so anyone
+    # who downloaded them could read where they were taken. python build.py removes location data from every
+    # photo, so none may carry it.
+    def test_photos_carry_no_location(self):
+        for name in sorted(os.listdir(os.path.join(ROOT, "photos"))):
+            with self.subTest(name):
+                self.assertEqual(location_metadata(photo_bytes(name)), [])
+
+    # Same fix: removing the location must leave the pictures as they were. The iPhone stored these three
+    # sideways with EXIF orientation 6 (turn 90 degrees clockwise to show), so without that tag they show on their side.
+    def test_campervan_photos_keep_their_orientation(self):
+        for name in ("van-1.jpeg", "van-2.jpeg", "van-3.jpeg"):
+            exif = EXIF_AT.search(photo_bytes(name))
+            self.assertIsNotNone(exif, name)
+            self.assertIn((0x0112, 6), ifd_entries(exif.string[exif.start(1):]), name)
 
 
 if __name__ == "__main__":
