@@ -1,12 +1,33 @@
-/* Source of ryan_cao_portfolio.pdf: landscape US Letter, cover first, one project per page. */
+/* Source of ryan_cao_portfolio.pdf: landscape US Letter, light, cover first, one project per page. */
 @page{size:letter landscape;margin:.5in}
-body{font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:root{--ink:#15181d;--muted:#3b414b;--faint:#5a6270;--line:#c9cfd8;--line2:#dde1e7;--acc:#2f5fd0}
+body{font-size:10pt;color:var(--ink);background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 main{max-width:none;padding:0}
-.cover{break-after:page;padding-top:1.6in}
-.cover h1{font-size:44pt}
-.headline{font-size:16pt}
-.project{break-after:page;border:0;padding:0}
-.project:last-of-type{break-after:auto}
-.vis img{max-height:3.4in;width:auto;max-width:100%;object-fit:contain}
-.contact a{color:var(--ink)}
-.contact a.primary{color:#fff}
+.sc-nav,.strip,.sc-tools+*:empty{display:none}
+a,.sc-hero h1,.sc-ro b,.sys h2,.sp td.v,.lg-l li.on{color:var(--ink)}
+.sc-hero{break-after:page;display:block;padding:1.4in 0 0}
+.sc-hero h1{font-size:44pt}
+.tag,.hl,.lede,.sys-b p,.sys-b li,.mach p,.closing,.sc-tools div,.chipsC span,.lg-l,.nd,.sc-ro span,.view figcaption{color:var(--muted)}
+.hl{font-size:16pt;max-width:none}
+.contact a{color:var(--ink);border-color:var(--line)}
+.contact a.primary{background:var(--acc);color:#fff}
+.sc-ro{margin-top:.3in;grid-template-columns:repeat(4,1fr)}
+.sc-ro div,.sys,.sc-code,.mach div,.nd,.dl{background:#fff;border-color:var(--line)}
+.sc-tools{margin:.3in 0 0;break-after:page}
+.sc-hero{break-after:auto}
+.sys{break-after:page;margin:0;border:0;border-radius:0}
+.sys:last-of-type{break-after:auto}
+.sys h2{font-size:17pt}
+.sys-h,.sys-l,.sys-b{border-color:var(--line2)}
+.sys-l{padding:8px 14px 8px 0}
+.vw{background:#f4f5f7;border-color:var(--line)}
+.vw img{max-height:2.8in}
+.co{background:#fff;color:var(--ink)}
+.dl{border-color:#9cc7a6;background:#eef7f0}
+.dl b{color:#2a6b3b}
+.sys-b li::before,.sys-id b,.mach h3,.lg-l li b{color:var(--acc)}
+.sys-id b{border-color:var(--acc)}
+.sc-lbl,.sp td:first-child,.nd small,.sys-id,.closing h3{color:var(--faint)}
+.sp td{border-color:var(--line2)}
+.chipsC span{border-color:var(--line)}
+.sc-nav{display:none}
