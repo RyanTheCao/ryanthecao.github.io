@@ -5,7 +5,7 @@
     "description": "Ryan Cao, mechanical engineering at the University of Michigan. Off-grid power, a quadruped arm and gripper, a bulk storage system and a competition robot.",
     "origin": "https://ryanthecao.github.io"
   },
-  "headline": "I design, build and test electromechanical systems: power, mechanisms and robot cells.",
+  "headline": "I design, build and test electromechanical systems, from CAD and FEA to wiring and Arduino code.",
   "tagline": "Mechanical engineering, University of Michigan · BSE expected May 2028 · Seeking a Summer 2027 internship",
   "contact": {
     "email": "ryancao@umich.edu",
@@ -13,99 +13,751 @@
     "resume": "resume.pdf"
   },
   "orders": {
-    "robotics": ["arm", "hason", "campervan"],
-    "defense": ["hason", "campervan", "arm"],
-    "space": ["arm", "campervan", "hason"]
+    "robotics": [
+      "arm",
+      "hason",
+      "campervan"
+    ],
+    "defense": [
+      "hason",
+      "campervan",
+      "arm"
+    ],
+    "space": [
+      "arm",
+      "campervan",
+      "hason"
+    ]
   },
   "projects": {
-    "campervan": {
-      "anchor": "campervan",
-      "kicker": "Own build · 2022 to now",
-      "title": "Off-grid power for a campervan I converted",
-      "summary": "I sized its solar, battery and inverter system from my own load calculations. The van has earned $30,000+ in revenue.",
-      "did": [
-        "Converted a bare-metal van",
-        "Sized solar, battery and inverter from my load budget",
-        "Made 3D-printed prismatic joints"
-      ],
-      "numbers": [
-        {"label": "Revenue", "value": "$30,000+"},
-        {"label": "Battery", "value": null, "unit": "Wh"},
-        {"label": "Solar", "value": null, "unit": "W"},
-        {"label": "Daily load", "value": null, "unit": "Wh"}
-      ],
-      "skills": ["Load calculations", "3D printing", "Fabrication"],
-      "process": {"v1": null, "failed": null, "fix": null},
-      "visuals": [
-        {"file": "campervan-power-system.webp", "alt": "The campervan's installed solar, battery and inverter system"},
-        {"file": "campervan-wiring-schematic.webp", "alt": "Wiring schematic of the campervan power system"},
-        {"file": "campervan-prismatic-joint.webp", "alt": "CAD of the 3D-printed prismatic joint"}
-      ]
-    },
     "arm": {
       "anchor": "quadruped-arm",
-      "kicker": "Pre-college summer internship · USC Viterbi · Jun to Aug 2023",
-      "title": "Arm and gripper for a quadruped robot",
-      "summary": "140+ hours with PhD researchers on a robotic arm extension and an Arduino gripper with a 3D-printed 3:1 planetary gearbox.",
+      "kicker": "Pre-college summer internship (2023) · USC Viterbi, SHINE program · Jun to Aug 2023",
+      "title": "Prismatic arm and 3:1 planetary gripper for a quadruped robot",
+      "lede": [
+        "Over 140+ research hours I designed a robotic arm extension for a quadruped robot and built a working gripper from an Arduino, servo motors and a 3D-printed planetary gearbox.",
+        "I presented the work on the research poster shown here."
+      ],
+      "context": [
+        "The lab studies agile legged robots. A quadruped like its Aliengo can go where it is unsafe for people, such as search and rescue or handling hazardous materials, but it needs an arm to work there.",
+        "The lab wanted an arm that rides on the robot's back and extends from it. The trade-off is torque against weight: a stronger grip needs more torque, and a longer, heavier arm is more for the robot to carry."
+      ],
       "did": [
-        "Used topology optimization and FEA on the arm",
-        "Built the gripper and its 3:1 planetary gearbox",
-        "SolidWorks, machining, soldering"
+        "Compared a pulley and timing-belt drive with a planetary gearbox for the gripper's 3:1 reduction, and chose the planetary gearbox.",
+        "Modeled the gearbox in SolidWorks: module 2.6 mm, a 38-tooth ring, a 20-tooth sun and three 9-tooth planets.",
+        "Wrote an Arduino program that rotates the upper gripper with a servo, and wired it on a breadboard with a Savox high-voltage servo.",
+        "Used topology optimization and FEA to take structural weight out of the arm.",
+        "Machined and tapped parts, soldered wiring and took the arm from CAD to hardware with PhD researchers, delivering its first functional prototype.",
+        "Presented the results on a poster and in a talk at the end of the program."
       ],
-      "numbers": [
-        {"label": "Time", "value": "140+ hours"},
-        {"label": "Gear ratio", "value": "3:1"},
-        {"label": "Arm mass saved", "value": null},
-        {"label": "Peak stress vs yield", "value": null, "unit": "MPa"}
+      "delivered": "First functional prototype of the arm, mounted on the robot",
+      "nums": [
+        {
+          "label": "Research time",
+          "value": "140+ hours",
+          "note": null
+        },
+        {
+          "label": "Gear ratio",
+          "value": "2.9:1, nominal 3:1",
+          "note": "1 + 38/20, ring fixed"
+        },
+        {
+          "label": "Gear teeth",
+          "value": "38 / 20 / 9",
+          "note": "ring / sun / planets, module 2.6 mm"
+        }
       ],
-      "skills": ["SolidWorks", "FEA", "Topology optimization", "Arduino"],
-      "process": {"v1": null, "failed": null, "fix": null},
-      "visuals": [
-        {"file": "arm-cad.webp", "alt": "CAD of the arm extension on the quadruped robot"},
-        {"file": "arm-fea.webp", "alt": "FEA plot of the arm under its load case"},
-        {"file": "arm-gearbox-cad.webp", "alt": "CAD of the 3:1 planetary gearbox"}
-      ]
+      "tools": [
+        "SolidWorks",
+        "FEA",
+        "Topology optimization",
+        "Arduino (C++)",
+        "Machining",
+        "Soldering"
+      ],
+      "hero": {
+        "img": "usc-poster",
+        "caption": "My SHINE 2023 research poster: Prismatic Robotic Arm Optimized for Torque."
+      },
+      "media": [
+        {
+          "img": "usc-session",
+          "caption": "Showing the prototype at the poster session"
+        },
+        {
+          "img": "usc-robot",
+          "caption": "The arm on the lab's Aliengo quadruped"
+        },
+        {
+          "img": "usc-bench",
+          "caption": "Arduino, push button and servo for the gripper rotation"
+        },
+        {
+          "img": "usc-cad",
+          "caption": "SolidWorks assembly of the arm on the robot, June 2023"
+        },
+        {
+          "img": "arm-gear",
+          "caption": "Planetary gearset: 38-tooth ring, 20-tooth sun"
+        },
+        {
+          "img": "usc-calipers",
+          "caption": "Measuring the robot's top plate"
+        },
+        {
+          "img": "usc-talk",
+          "caption": "Presenting the poster in a talk"
+        },
+        {
+          "img": "arm-cad",
+          "caption": "CAD of the arm and gripper"
+        }
+      ],
+      "view": "usc-robot",
+      "diagram": [
+        {
+          "label": null,
+          "flow": true,
+          "nodes": [
+            {
+              "name": "Arduino sketch",
+              "sub": "C++",
+              "img": "usc-bench",
+              "at": [
+                57,
+                25
+              ]
+            },
+            {
+              "name": "Servo",
+              "sub": "Savox HV",
+              "img": "usc-bench",
+              "at": [
+                77,
+                75
+              ]
+            },
+            {
+              "name": "Planetary gearbox",
+              "sub": "2.9:1",
+              "img": "arm-gear",
+              "at": [
+                50,
+                50
+              ]
+            },
+            {
+              "name": "Gripper jaws",
+              "sub": null,
+              "img": "usc-robot",
+              "at": [
+                25,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "label": "On the robot",
+          "flow": false,
+          "nodes": [
+            {
+              "name": "Prismatic arm",
+              "sub": "topology optimized",
+              "img": "usc-robot",
+              "at": [
+                29,
+                49
+              ]
+            },
+            {
+              "name": "Aliengo quadruped",
+              "sub": "lab robot",
+              "img": "usc-robot",
+              "at": [
+                52,
+                61
+              ]
+            }
+          ]
+        }
+      ],
+      "mach": [],
+      "process": []
     },
     "hason": {
       "anchor": "hason",
-      "kicker": "Mechanical engineering intern · Hason Technology & Trading · Ho Chi Minh City · May to Aug 2025",
-      "title": "Bulk storage system now running at a YKK factory",
-      "summary": "I pitched the system. I also installed and maintained Yamaha and Kawasaki robots and Modula vertical lift modules.",
+      "kicker": "Mechanical engineering intern · Hason Technology & Trading Co., Ltd. · Ho Chi Minh City, Vietnam · May to Aug 2025",
+      "title": "Factory automation installs, and a bulk storage system now in use at YKK",
+      "lede": [
+        "I installed and maintained industrial automation equipment, including Yamaha and Kawasaki robots and Modula vertical lift modules.",
+        "From my own research, I conceived and pitched a bulk storage system; the YKK factory in Ho Chi Minh City now uses it to reduce manual labor."
+      ],
+      "context": [
+        "Hason supplies machinery, automation equipment and manufacturing equipment to factories. Its engineers consult on the machines, install them and train the customers' workers to use them.",
+        "YKK was running out of storage space and losing track of what was kept where. The high shelves also made retrieval slow and added labor for the employees who had to reach them."
+      ],
       "did": [
-        "Pitched a bulk storage system now in use at YKK",
-        "Installed and maintained Yamaha and Kawasaki robots",
-        "Installed and maintained Modula lift modules",
-        "Joined partnership meetings with Modula"
+        "Installed and maintained Yamaha and Kawasaki industrial robots.",
+        "Installed and maintained Modula vertical lift modules: automated storage towers that bring trays of parts to an operator.",
+        "Researched a storage problem on my own initiative, conceived a bulk storage system and pitched it. The YKK factory in Ho Chi Minh City now uses it to reduce manual labor.",
+        "Took part in partnership meetings with Modula that led to a new manufacturing partnership.",
+        "Worked with Amada and ShinMaywa equipment. In the photos I installed the stamping press and the turret punch press cell for factories, operated them and trained the workers to use them."
       ],
-      "numbers": [
-        {"label": "Result", "value": null, "unit": "hours saved per year, confirmed by Hason"}
+      "delivered": "Bulk storage system in use at the YKK factory, Ho Chi Minh City",
+      "nums": [
+        {
+          "label": "Status",
+          "value": "In use at YKK",
+          "note": null
+        },
+        {
+          "label": "Robots",
+          "value": "Yamaha, Kawasaki",
+          "note": null
+        },
+        {
+          "label": "Storage",
+          "value": "Modula vertical lift modules",
+          "note": null
+        },
+        {
+          "label": "Result",
+          "value": "Less manual labor and retrieval time at YKK",
+          "note": null
+        }
       ],
-      "skills": [],
-      "process": {"v1": null, "failed": null, "fix": null},
-      "visuals": [
-        {"file": "hason-layout-before-after.webp", "alt": "My drawing of the storage layout before and after"},
-        {"file": "hason-concept-sketch.webp", "alt": "Concept sketch of the bulk storage system"}
-      ]
+      "tools": [
+        "Industrial robots",
+        "Vertical lift modules",
+        "Installation",
+        "Maintenance",
+        "Concept and pitch"
+      ],
+      "hero": null,
+      "media": [
+        {
+          "img": "hason-press",
+          "caption": "Amada TPW-200FX stamping press"
+        },
+        {
+          "img": "hason-punch",
+          "caption": "Amada turret punch press cell"
+        }
+      ],
+      "view": "hason-punch",
+      "diagram": [
+        {
+          "label": null,
+          "flow": true,
+          "nodes": [
+            {
+              "name": "Own research",
+              "sub": null,
+              "img": null,
+              "at": null
+            },
+            {
+              "name": "Concept",
+              "sub": "bulk storage",
+              "img": null,
+              "at": null
+            },
+            {
+              "name": "Pitch",
+              "sub": null,
+              "img": null,
+              "at": null
+            },
+            {
+              "name": "In use at YKK",
+              "sub": null,
+              "img": null,
+              "at": null
+            }
+          ]
+        },
+        {
+          "label": "Stamping press",
+          "flow": false,
+          "nodes": [
+            {
+              "name": "Model plate",
+              "sub": "Amada TPW-200FX",
+              "img": "hason-press",
+              "at": [
+                73,
+                46
+              ]
+            },
+            {
+              "name": "Tonnage mark",
+              "sub": "200 t",
+              "img": "hason-press",
+              "at": [
+                65,
+                76
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Turret punch cell",
+          "flow": false,
+          "nodes": [
+            {
+              "name": "Sheet tower",
+              "sub": "storage",
+              "img": "hason-punch",
+              "at": [
+                17,
+                38
+              ]
+            },
+            {
+              "name": "Light curtains",
+              "sub": "SICK",
+              "img": "hason-punch",
+              "at": [
+                27,
+                78
+              ]
+            },
+            {
+              "name": "Work table",
+              "sub": null,
+              "img": "hason-punch",
+              "at": [
+                73,
+                57
+              ]
+            }
+          ]
+        }
+      ],
+      "mach": [
+        {
+          "img": "hason-press",
+          "name": "Amada TPW-200FX stamping press",
+          "text": "A 200-ton double-crank mechanical press from Amada's TPW-FX series. Two cranks drive one wide slide, so a large die presses evenly across the bed during continuous stamping.",
+          "role": "I installed and operated this press and trained the factory's workers to use it."
+        },
+        {
+          "img": "hason-punch",
+          "name": "Amada CNC turret punch press cell",
+          "text": "A turret punch press cuts holes and shapes in sheet metal with a turret of punch tools. This cell adds a sheet storage tower behind the fence and SICK safety light curtains that stop the machine when someone steps in.",
+          "role": "I installed and operated this cell and trained the factory's workers to use it."
+        }
+      ],
+      "process": []
+    },
+    "campervan": {
+      "anchor": "campervan",
+      "kicker": "Own build, self-funded rental · Los Angeles · 2022 to now",
+      "title": "Off-grid campervan: interior layout, 3D-printed joints and a solar power system",
+      "lede": [
+        "I converted a bare-metal van into a rentable campervan, then designed and installed its full electrical system.",
+        "It has earned $30,000+ in rental revenue as a self-funded project."
+      ],
+      "context": [
+        "A rental campervan has to carry its own power and fit its furniture and storage into a small, fixed space. I designed both.",
+        "The van is a Ram ProMaster 2500."
+      ],
+      "did": [
+        "Drafted space-optimized blueprints for the interior.",
+        "Designed 3D-printed prismatic (sliding) joints for modular storage and furniture.",
+        "Ran the load calculations for the solar panels, battery bank and DC-to-AC inverter.",
+        "Drew the wiring schematics, then installed and integrated the components.",
+        "Rented the van out: $30,000+ in revenue to date."
+      ],
+      "delivered": "$30,000+ in rental revenue, self-funded",
+      "nums": [
+        {
+          "label": "Revenue",
+          "value": "$30,000+",
+          "note": null
+        }
+      ],
+      "tools": [
+        "Load calculations",
+        "Wiring schematics",
+        "Solar and battery systems",
+        "3D printing",
+        "Fabrication"
+      ],
+      "hero": {
+        "img": "van-4",
+        "caption": "The finished interior: colored galley cabinets, a sink, a small fridge, a fold-down table and a bunk above"
+      },
+      "media": [
+        {
+          "img": "van-1",
+          "caption": "Early framing: the battery, inverter and water pump on the platform"
+        },
+        {
+          "img": "van-2",
+          "caption": "Rear view: plywood cabinets built, with the charge controller, battery and inverter wired below"
+        },
+        {
+          "img": "van-3",
+          "caption": "The kitchen wall in progress: cabinets hung, with the counter and drawers going in"
+        },
+        {
+          "img": "van-solar",
+          "caption": "The solar system design: panel, charge controller, battery and inverter wiring"
+        }
+      ],
+      "view": "van-4",
+      "diagram": [
+        {
+          "label": null,
+          "flow": true,
+          "nodes": [
+            {
+              "name": "Solar panels",
+              "sub": null,
+              "img": "van-solar",
+              "at": [
+                10,
+                30
+              ]
+            },
+            {
+              "name": "Battery bank",
+              "sub": null,
+              "img": "van-solar",
+              "at": [
+                32,
+                68
+              ]
+            },
+            {
+              "name": "Inverter",
+              "sub": null,
+              "img": "van-solar",
+              "at": [
+                75,
+                75
+              ]
+            },
+            {
+              "name": "AC loads",
+              "sub": null,
+              "img": null,
+              "at": null
+            }
+          ]
+        },
+        {
+          "label": "Interior",
+          "flow": false,
+          "nodes": [
+            {
+              "name": "Blueprints",
+              "sub": "space-optimized",
+              "img": null,
+              "at": null
+            },
+            {
+              "name": "Prismatic joints",
+              "sub": "3D printed",
+              "img": null,
+              "at": null
+            },
+            {
+              "name": "Modular furniture",
+              "sub": "storage",
+              "img": null,
+              "at": null
+            }
+          ]
+        }
+      ],
+      "process": [
+        {
+          "label": "Version 1",
+          "text": "It was not space-optimized and did not have all the capabilities I believed I could fit."
+        },
+        {
+          "label": "The fix",
+          "text": "I became more creative and designed my own space-saving systems from blueprints, using my 3D printer and tools."
+        }
+      ],
+      "mach": []
     },
     "me250": {
       "anchor": "me250",
-      "kicker": "MECHENG 250 · Jan to Apr 2026",
-      "title": "Competition robot: team placed 2nd of 8",
-      "summary": "I led the mechanical design and CAD and was the squad's top scorer.",
-      "did": [],
-      "numbers": [],
-      "skills": [],
-      "process": {"v1": null, "failed": null, "fix": null},
-      "visuals": [
-        {"file": "me250-robot.webp", "alt": "CAD of the ME 250 competition robot: a tall frame on a wheeled base"},
-        {"file": "me250-mechanism-cad.webp", "alt": "CAD of the robot's motor-driven gripper mechanism"},
-        {"file": "me250-top-view-cad.webp", "alt": "Top-view CAD of the robot chassis with its wheels and gripper arms"}
-      ]
+      "kicker": "MECHENG 250, Design and Manufacturing I · University of Michigan · Jan to Apr 2026",
+      "title": "Competition robot: mechanical lead and top scorer, 2nd of 8 teams",
+      "lede": [
+        "I led the mechanical design and CAD for my team's competition robot and was my squad's top point scorer. We finished 2nd of 8 teams."
+      ],
+      "context": [
+        "The course ends in a robot competition. Our robot had to neutralize spring-loaded obstacles, actuate a spring-mounted door, and lift and place objects at set targets."
+      ],
+      "did": [
+        "Led the mechanical design and CAD.",
+        "Designed the robot system and helped machine all of its parts on a mill and a lathe. I also soldered all of the robot's wiring and 3D printed every part that needed printing.",
+        "Chose an elevator-style lift as one design decision. The game required lifting objects higher than the robot itself, and the elevator reaches twice the robot's height, which let the robot do the tasks it was required to do.",
+        "Scored the most points on my squad in the competition."
+      ],
+      "delivered": "2nd of 8 teams; top point scorer on my squad",
+      "nums": [
+        {
+          "label": "Result",
+          "value": "2nd of 8 teams",
+          "note": null
+        },
+        {
+          "label": "Role",
+          "value": "Mechanical design and CAD lead",
+          "note": null
+        },
+        {
+          "label": "Scoring",
+          "value": "Squad top scorer",
+          "note": null
+        }
+      ],
+      "tools": [
+        "CAD",
+        "Mechanism design",
+        "Team lead"
+      ],
+      "hero": {
+        "img": "me-robot",
+        "caption": "Full robot: a wheeled base and a tall frame that carries the gripper"
+      },
+      "media": [
+        {
+          "img": "me-mech",
+          "caption": "Gripper: a gearmotor and spur gears swing two linkage jaws"
+        },
+        {
+          "img": "me-top",
+          "caption": "Top view: drive wheels and gripper arms"
+        }
+      ],
+      "view": "me-robot",
+      "diagram": [
+        {
+          "label": "Robot",
+          "flow": false,
+          "nodes": [
+            {
+              "name": "Drive base",
+              "sub": "wheels",
+              "img": "me-top",
+              "at": [
+                23,
+                9
+              ]
+            },
+            {
+              "name": "Frame",
+              "sub": "tall uprights",
+              "img": "me-robot",
+              "at": [
+                46,
+                35
+              ]
+            },
+            {
+              "name": "Gripper",
+              "sub": "gearmotor, spur gears",
+              "img": "me-mech",
+              "at": [
+                40,
+                56
+              ]
+            },
+            {
+              "name": "Linkage jaws",
+              "sub": null,
+              "img": "me-mech",
+              "at": [
+                84,
+                68
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Course tasks",
+          "flow": false,
+          "nodes": [
+            {
+              "name": "Spring-loaded obstacles",
+              "sub": null,
+              "img": null,
+              "at": null
+            },
+            {
+              "name": "Spring-mounted door",
+              "sub": null,
+              "img": null,
+              "at": null
+            },
+            {
+              "name": "Lift and place",
+              "sub": null,
+              "img": null,
+              "at": null
+            }
+          ]
+        }
+      ],
+      "mach": [],
+      "process": []
     }
   },
   "closing": [
-    {"label": "Skills", "text": "SolidWorks · AutoCAD · FEA · Topology optimization · 3D printing · Machining · Soldering · Arduino · C++ · Python · Excel and VBA"},
-    {"label": "Coursework", "text": "Solid Mechanics · Thermodynamics · Design and Manufacturing · Dynamics and Vibrations · Mechanical Behavior of Materials · Electronic Circuits · Advanced Energy Solutions"},
-    {"label": "Honors", "text": "Dean's List, Winter 2026 and Fall 2026"}
-  ]
+    {
+      "label": "Skills",
+      "text": "SolidWorks · AutoCAD · FEA · Topology optimization · 3D printing · Machining · Soldering · Arduino · C++ · Python · Excel and VBA"
+    },
+    {
+      "label": "Coursework",
+      "text": "Solid Mechanics · Thermodynamics · Design and Manufacturing · Dynamics and Vibrations · Mechanical Behavior of Materials · Electronic Circuits · Advanced Energy Solutions"
+    },
+    {
+      "label": "Honors",
+      "text": "Dean's List, Winter 2026 and Fall 2026"
+    }
+  ],
+  "stats": [
+    {
+      "value": "140+",
+      "label": "research hours"
+    },
+    {
+      "value": "3:1",
+      "label": "planetary gripper"
+    },
+    {
+      "value": "$30,000+",
+      "label": "rental revenue"
+    },
+    {
+      "value": "2nd of 8",
+      "label": "teams, ME 250"
+    }
+  ],
+  "toolgroups": [
+    {
+      "label": "CAD and analysis",
+      "items": [
+        "SolidWorks",
+        "AutoCAD",
+        "FEA",
+        "Topology optimization"
+      ]
+    },
+    {
+      "label": "Code",
+      "items": [
+        "Python",
+        "C++",
+        "Arduino",
+        "Excel/VBA"
+      ]
+    },
+    {
+      "label": "Build",
+      "items": [
+        "Machining",
+        "3D printing",
+        "Soldering",
+        "Electrical wiring",
+        "System integration"
+      ]
+    },
+    {
+      "label": "Industrial",
+      "items": [
+        "Yamaha and Kawasaki robots",
+        "Modula vertical lift modules"
+      ]
+    }
+  ],
+  "photos": {
+    "usc-poster": {
+      "file": "usc-poster.jpg",
+      "alt": "Ryan's SHINE 2023 research poster, Prismatic Robotic Arm Optimized for Torque"
+    },
+    "usc-session": {
+      "file": "usc-session.jpg",
+      "alt": "Ryan holding the arm prototype at the USC poster session"
+    },
+    "usc-robot": {
+      "file": "usc-robot.jpg",
+      "alt": "The prototype arm mounted on the lab's Aliengo quadruped robot"
+    },
+    "usc-bench": {
+      "file": "usc-bench.jpg",
+      "alt": "Arduino, breadboard, push button and servo used to test the gripper rotation"
+    },
+    "usc-cad": {
+      "file": "usc-cad.jpg",
+      "alt": "SolidWorks assembly of the arm on the robot, open on a laptop"
+    },
+    "usc-calipers": {
+      "file": "usc-calipers.jpg",
+      "alt": "Calipers measuring the top plate of the quadruped robot"
+    },
+    "usc-talk": {
+      "file": "usc-talk.jpg",
+      "alt": "Ryan presenting his poster in a talk"
+    },
+    "arm-cad": {
+      "file": "arm-cad.webp",
+      "alt": "CAD of the arm and gripper"
+    },
+    "arm-gear": {
+      "file": "arm-gearbox-cad.webp",
+      "alt": "Planetary gearset with a 38-tooth ring and a 20-tooth sun"
+    },
+    "hason-press": {
+      "file": "hason-press.jpg",
+      "alt": "Amada TPW-200FX 200-ton double-crank stamping press"
+    },
+    "hason-punch": {
+      "file": "hason-punch.jpg",
+      "alt": "Amada turret punch press cell with a sheet storage tower, safety light curtains and a work table"
+    },
+    "me-robot": {
+      "file": "me250-robot.webp",
+      "alt": "CAD of the ME 250 competition robot: a wheeled base and a tall frame that carries the gripper"
+    },
+    "me-mech": {
+      "file": "me250-mechanism-cad.webp",
+      "alt": "CAD of the robot's gripper mechanism: a gearmotor and spur gears swing two linkage jaws"
+    },
+    "me-top": {
+      "file": "me250-top-view-cad.webp",
+      "alt": "Top-view CAD of the robot chassis with its drive wheels and gripper arms"
+    },
+    "van-solar": {
+      "file": "van-solar.png",
+      "alt": "Wiring diagram of the solar system: a solar panel, charge controller, battery and power inverter, with MC4 connectors and ring terminals"
+    },
+    "van-1": {
+      "file": "van-1.jpeg",
+      "alt": "Inside the van during the build: wood framing, a lithium battery, a Renogy inverter and a water pump on a plywood platform"
+    },
+    "van-2": {
+      "file": "van-2.jpeg",
+      "alt": "Back of the van during the build: plywood cabinets, a charge controller, a lithium battery, a Renogy inverter and a water pump"
+    },
+    "van-3": {
+      "file": "van-3.jpeg",
+      "alt": "Kitchen wall during the build: cabinets, drawers, a counter and a sink faucet under ceiling lights"
+    },
+    "van-4": {
+      "file": "van-4.png",
+      "alt": "Finished van interior: yellow and teal galley cabinets, a sink, a small fridge, a fold-down table and a bunk"
+    }
+  },
+  "code": []
 }

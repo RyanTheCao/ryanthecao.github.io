@@ -60,7 +60,26 @@ class SiteTest(unittest.TestCase):
 
     # PERS-7 assumption: USC is a pre-college summer internship in 2023.
     def test_usc_labelled_pre_college(self):
-        self.assertIn("Pre-college summer internship · USC Viterbi · Jun to Aug 2023", read("index.html"))
+        text = read("index.html")
+        self.assertIn("Pre-college summer internship (2023) · USC Viterbi", text)
+        self.assertIn("Jun to Aug 2023", text)
+
+    # RYGI-4 answer (written in): no 1000% figure, no placeholder for facts Ryan could not supply
+    # (arm mass saved, stress, power numbers), no em dash; no code file was sent, so no Code section.
+    def test_unsupplied_facts_absent(self):
+        for rel in PAGES.values():
+            text = read(rel)
+            for absent in ("\u2014", "Arm mass saved", "Peak stress", "Battery bank</td>", 'id="code"', "gripper_servo"):
+                self.assertNotIn(absent, text, rel)
+
+    # RYGI-4 answers: poster and USC photos shown now, Hason machines with Ryan's role, outdoor leg test left out,
+    # no GitHub link.
+    def test_photos_and_links_as_answered(self):
+        text = read("index.html")
+        for shown in ("photos/usc-poster.jpg", "photos/hason-press.jpg", "photos/hason-punch.jpg",
+                      "I installed and operated this press", "Ram ProMaster 2500"):
+            self.assertIn(shown, text)
+        self.assertNotIn("github.com", text)
 
     # PERS-7 contact answer: no phone number on the public pages.
     def test_no_phone_number(self):
