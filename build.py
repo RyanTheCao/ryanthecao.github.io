@@ -8,15 +8,18 @@ A fact with no value in content.json (a number, a context line, a code file) is 
 of the HTML itself, not hidden by a style. A picture appears only when its file
 exists in photos/. A contact link appears only when it is set and, for the
 resume, only when the file exists. The Code section appears only when content.json
-lists a code file.
+lists a code file. Every run first removes location data from the files in photos/.
 """
 import html
 import json
 import os
+import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 esc = html.escape
@@ -327,9 +330,207 @@ def print_pdf(src, pdf):
                     "file:///" + os.path.join(ROOT, src).replace("\\", "/")], check=True)
 
 
+# Location data in photos. Phones write where a photo was taken into its EXIF GPS block, and photo editors
+# copy it, or a place name, into XMP and IPTC. The site publishes photos/ as is, so the build removes all of it.
+# Only that metadata, and anything appended after the image, is removed: the image data, colour profile,
+# orientation and other EXIF tags keep their bytes, so each picture draws exactly as before. A photo without
+# location data is not rewritten.
+GPS_IFD = 0x8825
+TIFF_TYPE_SIZE = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 13: 4}
+XMP_LOCATION = re.compile(rb"(exif|exifEX):GPS|photoshop:(City|State|Country)\b|Iptc4xmpCore:(Location|CountryCode)\b"
+                          rb"|Iptc4xmpExt:Location(Created|Shown)\b")
+# IPTC record 2 datasets: city, sublocation, province or state, country code, country name.
+IPTC_LOCATION = {90, 92, 95, 100, 101}
+
+
+def tiff_without_gps(t):
+    """An EXIF (TIFF) block without its GPS IFD, at the same length. Maker notes and the thumbnail point into
+    the block by absolute offset, so nothing moves: the GPS entry leaves its IFD (the later entries shift up
+    over it) and the GPS IFD and its values are overwritten with zeros."""
+    if t[:4] not in (b"MM\0*", b"II*\0"):
+        raise ValueError("EXIF block has no TIFF header")
+    bo = ">" if t[:2] == b"MM" else "<"
+    out = bytearray(t)
+
+    def zero(start, size):
+        end = min(start + size, len(out))
+        out[start:end] = bytes(max(end - start, 0))
+
+    off, seen = struct.unpack_from(bo + "I", t, 4)[0], set()
+    while off and off not in seen:
+        seen.add(off)
+        n = struct.unpack_from(bo + "H", t, off)[0]
+        entries = [t[off + 2 + 12 * i:off + 14 + 12 * i] for i in range(n)]
+        nxt = struct.unpack_from(bo + "I", t, off + 2 + 12 * n)[0]
+        keep = []
+        for e in entries:
+            if struct.unpack_from(bo + "H", e)[0] != GPS_IFD:
+                keep.append(e)
+                continue
+            gps = struct.unpack_from(bo + "I", e, 8)[0]
+            m = struct.unpack_from(bo + "H", t, gps)[0]
+            for i in range(m):
+                typ, count, value = struct.unpack_from(bo + "HII", t, gps + 4 + 12 * i)
+                size = TIFF_TYPE_SIZE[typ] * count
+                if size > 4:
+                    zero(value, size)
+            zero(gps, 6 + 12 * m)
+        if len(keep) < n:
+            out[off:off + 6 + 12 * n] = (struct.pack(bo + "H", len(keep)) + b"".join(keep)
+                                         + struct.pack(bo + "I", nxt)).ljust(6 + 12 * n, b"\0")
+        off = nxt
+    return bytes(out)
+
+
+def iptc_has_location(irb):
+    """Whether Photoshop image resources (an APP13 segment's body) hold an IPTC place name."""
+    i = 0
+    while irb[i:i + 4] == b"8BIM":
+        rid = struct.unpack_from(">H", irb, i + 4)[0]
+        name = 1 + irb[i + 6]
+        p = i + 6 + name + (name & 1)
+        size = struct.unpack_from(">I", irb, p)[0]
+        data, j = irb[p + 4:p + 4 + size], 0
+        while rid == 0x0404 and j + 5 <= len(data) and data[j] == 0x1C:
+            if data[j + 1] == 2 and data[j + 2] in IPTC_LOCATION:
+                return True
+            j += 5 + struct.unpack_from(">H", data, j + 3)[0]
+        i = p + 4 + size + (size & 1)
+    return False
+
+
+XMP_HEADERS = (b"http://ns.adobe.com/xap/1.0/\0", b"http://ns.adobe.com/xmp/extension/\0")
+
+
+def jpeg_without_location(d):
+    """Walks each JPEG in the file (a phone can append a depth map or gain map as a second one). Whatever
+    follows the last one never draws but can be a motion photo's video with its own location, so it goes."""
+    out, i, changed = [], 0, False
+    while d[i:i + 2] == b"\xff\xd8":
+        segs, xmp, i = [b"\xff\xd8"], [], i + 2
+        while True:
+            if d[i] != 0xFF:
+                raise ValueError("no JPEG marker at byte %d" % i)
+            m = d[i + 1]
+            if m == 0xFF:
+                segs.append(b"\xff")
+                i += 1
+                continue
+            if m == 0xD9:
+                segs.append(b"\xff\xd9")
+                i += 2
+                break
+            end = i + 2 + struct.unpack_from(">H", d, i + 2)[0]
+            if m == 0xDA:
+                # Image data runs to the next marker; FF 00 is an escaped FF, FF D0-D7 a restart, FF FF a fill byte.
+                while True:
+                    end = d.index(b"\xff", end)
+                    if d[end + 1] == 0 or 0xD0 <= d[end + 1] <= 0xD7 or d[end + 1] == 0xFF:
+                        end += 1
+                    else:
+                        break
+            seg, body = d[i:end], d[i + 4:end]
+            if m == 0xE1 and body.startswith(b"Exif\0\0"):
+                seg = seg[:10] + tiff_without_gps(body[6:])
+            elif m == 0xE1 and body.startswith(XMP_HEADERS):
+                xmp.append(len(segs))
+            elif m == 0xED and body.startswith(b"Photoshop 3.0\0") and iptc_has_location(body[14:]):
+                seg = b""
+            changed |= seg != d[i:end]
+            segs.append(seg)
+            i = end
+        # An extended XMP packet is split over several segments, so they are searched, and dropped, together.
+        if XMP_LOCATION.search(b"".join(segs[k] for k in xmp)):
+            segs = [s for k, s in enumerate(segs) if k not in xmp]
+            changed = True
+        out += segs
+    if not out:
+        raise ValueError("not a JPEG")
+    return b"".join(out) if changed or i < len(d) else d
+
+
+def png_text(typ, body):
+    rest = body.partition(b"\0")[2]
+    if typ == b"zTXt":
+        return zlib.decompress(rest[1:])
+    if typ == b"iTXt":
+        # Compression flag and method, then a language tag and a translated keyword before the text.
+        text = rest[2:].split(b"\0", 2)[2]
+        return zlib.decompress(text) if rest[0] else text
+    return rest
+
+
+def png_without_location(d):
+    out, i = [d[:8]], 8
+    while True:
+        size, typ = struct.unpack_from(">I4s", d, i)
+        chunk, body = d[i:i + 12 + size], d[i + 8:i + 8 + size]
+        i += 12 + size
+        if typ == b"eXIf":
+            body = tiff_without_gps(body)
+            chunk = chunk[:8] + body + struct.pack(">I", zlib.crc32(typ + body))
+        elif typ in (b"tEXt", b"zTXt", b"iTXt") and XMP_LOCATION.search(png_text(typ, body)):
+            chunk = b""
+        out.append(chunk)
+        if typ == b"IEND":
+            return b"".join(out)
+
+
+def webp_without_location(d):
+    chunks, i, end, dropped_xmp = [], 12, 8 + struct.unpack_from("<I", d, 4)[0], False
+    while i < end:
+        typ, size = struct.unpack_from("<4sI", d, i)
+        body = d[i + 8:i + 8 + size]
+        i += 8 + size + (size & 1)
+        if typ == b"EXIF":
+            head = 6 if body.startswith(b"Exif\0\0") else 0
+            body = body[:head] + tiff_without_gps(body[head:])
+        elif typ == b"XMP " and XMP_LOCATION.search(body):
+            dropped_xmp = True
+            continue
+        if typ == b"VP8X" and dropped_xmp:
+            # The first VP8X byte flags which chunks follow; 0x04 is XMP.
+            body = bytes([body[0] & ~0x04]) + body[1:]
+        chunks.append(struct.pack("<4sI", typ, len(body)) + body + b"\0" * (len(body) & 1))
+    body = b"".join(chunks)
+    return b"RIFF" + struct.pack("<I", 4 + len(body)) + b"WEBP" + body
+
+
+def strip_location(path):
+    """Rewrites a photo without its location data; returns whether the file changed."""
+    with open(path, "rb") as f:
+        d = f.read()
+    try:
+        if d[:2] == b"\xff\xd8":
+            new = jpeg_without_location(d)
+        elif d[:8] == b"\x89PNG\r\n\x1a\n":
+            new = png_without_location(d)
+        elif d[:4] == b"RIFF" and d[8:12] == b"WEBP":
+            new = webp_without_location(d)
+        else:
+            raise ValueError("not a JPEG, PNG or WebP file")
+    except (ValueError, KeyError, IndexError, struct.error, zlib.error) as err:
+        # Publishing a photo whose metadata cannot be read could publish its location.
+        sys.exit("%s: cannot remove location data (%s); export it again without location" % (path, err))
+    if new == d:
+        return False
+    with open(path, "wb") as f:
+        f.write(new)
+    return True
+
+
+def strip_photos():
+    folder = os.path.join(ROOT, "photos")
+    for name in sorted(os.listdir(folder)):
+        if strip_location(os.path.join(folder, name)):
+            print("removed location data from photos/" + name)
+
+
 def main():
     c = load()
     pdf = "--pdf" in sys.argv
+    # Before anything reads photos/: the thumbnail is rendered from them.
+    strip_photos()
     # The resume is printed first because the pages link to resume.pdf only once it exists.
     if pdf:
         print_pdf("resume/resume.html", "resume.pdf")
