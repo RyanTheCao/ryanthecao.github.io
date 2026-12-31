@@ -216,7 +216,7 @@ def page(c, lead, prefix, url_path):
     nav += '<a href="#code">Code</a>' if c.get("code") else ""
     nav += "".join('<a%s href="%s">%s</a>' % (' class="p"' if t.startswith("Resume") else "", href(h), esc(t))
                    for t, h in links if t.startswith(("Resume", "LinkedIn", "GitHub")))
-    order = lead_order + [k for k in c["projects"] if k not in lead_order and k != "me250"] + ["me250"]
+    order = lead_order + [k for k in c["projects"] if k not in lead_order and k not in ("me250", "me235")] + ["me250", "me235"]
     body = "\n".join(project(c, c["projects"][k], i + 1, prefix) for i, k in enumerate(order))
     stats = "".join("<div><b>%s</b><span>%s</span></div>" % (esc(s["value"]), esc(s["label"])) for s in c["stats"])
     tools = "".join("<div><b>%s</b>%s</div>" % (esc(g["label"].upper()), DOT.join(esc(x) for x in g["items"])) for g in c["toolgroups"])
