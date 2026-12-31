@@ -96,12 +96,12 @@ def location_metadata(data):
 
 class SiteTest(unittest.TestCase):
     # PERS-7 answer: plain link leads arm, Hason, campervan; /defense uses the kit's
-    # Hason, campervan, arm; /space uses arm, campervan, Hason; ME 250 follows the leads.
+    # Hason, campervan, arm; /space uses arm, campervan, Hason; ME 250 and then ME 235 follow the leads.
     def test_lead_orders(self):
         expected = {
-            "": ["quadruped-arm", "hason", "campervan", "me250"],
-            "defense": ["hason", "campervan", "quadruped-arm", "me250"],
-            "space": ["quadruped-arm", "campervan", "hason", "me250"],
+            "": ["quadruped-arm", "hason", "campervan", "me250", "me235"],
+            "defense": ["hason", "campervan", "quadruped-arm", "me250", "me235"],
+            "space": ["quadruped-arm", "campervan", "hason", "me250", "me235"],
         }
         for key, rel in PAGES.items():
             self.assertEqual(parse(rel).ids, expected[key], rel)
@@ -154,7 +154,7 @@ class SiteTest(unittest.TestCase):
 
     # PERS-7 builder spec: anchors #campervan, #quadruped-arm, #hason, #me250.
     def test_anchor_names(self):
-        self.assertEqual(sorted(parse("index.html").ids), sorted(["campervan", "quadruped-arm", "hason", "me250"]))
+        self.assertEqual(sorted(parse("index.html").ids), sorted(["campervan", "quadruped-arm", "hason", "me250", "me235"]))
 
     # Ryan's ask: a thumbnail for the portfolio link in his LinkedIn Featured section. LinkedIn reads
     # og:image from the live page, X reads twitter:image; both must name the same absolute URL of a

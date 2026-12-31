@@ -623,6 +623,131 @@
       ],
       "mach": [],
       "process": []
+    },
+    "me235": {
+      "anchor": "me235",
+      "kicker": "MECHENG 235, Thermodynamics · Course project, Group 17 · University of Michigan · Jan to Apr 2026",
+      "title": "Steam Rankine cycle analysis: my 4000 kPa variant was the group's winning cycle",
+      "lede": [
+        "In a four-person course project, each of us changed one input of a baseline steam Rankine cycle and analyzed the result. I raised the boiler pressure from 3000 to 4000 kPa.",
+        "My variant raised cycle efficiency from 9.92% to 11.73% and net work from 255.76 to 300.80 kJ/kg, the best of the four, and the group chose it as the winning cycle."
+      ],
+      "context": [
+        "A Rankine cycle is how a steam power plant turns heat into work: a pump pressurizes water, a boiler turns it into superheated steam, a turbine expands the steam, and a condenser turns it back into liquid.",
+        "The baseline ran between 1000 and 3000 kPa, with 450 °C steam at the turbine inlet and 80% isentropic pump and turbine efficiencies. The four variants changed boiler pressure, boiler exit temperature, turbine efficiency or pump efficiency."
+      ],
+      "did": [
+        "Defined the four states of my variant and found each one's properties from steam tables, interpolating between table entries where needed.",
+        "Applied the 80% isentropic efficiencies to find the real pump and turbine exit states: 4.23 kJ/kg of pump work and 305.03 kJ/kg of turbine work.",
+        "Computed heat in (2563.21 kJ/kg), heat out (2262.41 kJ/kg), net work (300.80 kJ/kg), cycle efficiency (11.73%) and back work ratio (0.0139), and checked that heat in minus heat out equals the net work.",
+        "In the group comparison, my variant had the highest efficiency and net work of the four, reaching 31.41% of the Carnot efficiency against 26.56% for the baseline."
+      ],
+      "delivered": "The group's winning cycle: 11.73% efficiency, best of four variants",
+      "nums": [
+        {
+          "label": "Boiler pressure",
+          "value": "4000 kPa",
+          "note": "baseline 3000 kPa"
+        },
+        {
+          "label": "Cycle efficiency",
+          "value": "11.73%",
+          "note": "baseline 9.92%"
+        },
+        {
+          "label": "Net work",
+          "value": "300.80 kJ/kg",
+          "note": "baseline 255.76 kJ/kg"
+        },
+        {
+          "label": "Share of Carnot",
+          "value": "31.41%",
+          "note": "baseline 26.56%"
+        }
+      ],
+      "tools": [
+        "Steam tables",
+        "Interpolation",
+        "First-law energy balance",
+        "Isentropic efficiency"
+      ],
+      "hero": {
+        "img": "me235-cycle",
+        "caption": "The cycle we analyzed: pump, boiler, turbine and condenser (Figure 1 of our group report)"
+      },
+      "media": [
+        {
+          "img": "me235-calc",
+          "caption": "My hand calculation for the 4000 kPa variant, from pump work to 11.73% efficiency"
+        },
+        {
+          "img": "me235-compare",
+          "caption": "Heat in, heat out and net work for the four variants; mine is A (group report, Figure 3)"
+        },
+        {
+          "img": "me235-pvts",
+          "caption": "P-v and T-s diagrams of the baseline cycle (group report, Figure 2)"
+        }
+      ],
+      "view": "me235-cycle",
+      "diagram": [
+        {
+          "label": null,
+          "flow": true,
+          "nodes": [
+            {
+              "name": "Pump",
+              "sub": "states 1 to 2",
+              "img": null,
+              "at": null
+            },
+            {
+              "name": "Boiler",
+              "sub": "2 to 3, heat in",
+              "img": null,
+              "at": null
+            },
+            {
+              "name": "Turbine",
+              "sub": "3 to 4, work out",
+              "img": null,
+              "at": null
+            },
+            {
+              "name": "Condenser",
+              "sub": "4 to 1, heat out",
+              "img": null,
+              "at": null
+            }
+          ]
+        },
+        {
+          "label": "My variant",
+          "flow": false,
+          "nodes": [
+            {
+              "name": "Boiler pressure",
+              "sub": "3000 to 4000 kPa",
+              "img": null,
+              "at": null
+            },
+            {
+              "name": "Efficiency",
+              "sub": "9.92% to 11.73%",
+              "img": null,
+              "at": null
+            },
+            {
+              "name": "Net work",
+              "sub": "300.80 kJ/kg",
+              "img": null,
+              "at": null
+            }
+          ]
+        }
+      ],
+      "mach": [],
+      "process": []
     }
   },
   "closing": [
@@ -770,6 +895,22 @@
     "van-4": {
       "file": "van-4.png",
       "alt": "Finished van interior: yellow and teal galley cabinets, a sink, a small fridge, a fold-down table and a bunk"
+    },
+    "me235-cycle": {
+      "file": "me235-cycle.png",
+      "alt": "Hand-drawn schematic of a Rankine cycle: a pump, boiler, turbine and condenser joined in a loop, with heat in, heat out, turbine work and pump work marked"
+    },
+    "me235-calc": {
+      "file": "me235-calc.png",
+      "alt": "Ryan's handwritten calculation for the 4000 kPa variant: steam table values, pump work 4.23 kJ/kg, turbine work 305.03 kJ/kg, net work 300.80 kJ/kg and efficiency 11.73%"
+    },
+    "me235-compare": {
+      "file": "me235-compare.png",
+      "alt": "Bar chart of heat in, heat out and net work in kJ/kg for cycle variants A to D"
+    },
+    "me235-pvts": {
+      "file": "me235-pvts.png",
+      "alt": "Hand-drawn P-v and T-s diagrams of the baseline Rankine cycle with states 1 to 4"
     }
   },
   "code": []
